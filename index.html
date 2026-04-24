@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>329-Maktab — Школа №329 Ташкент</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700;900&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1628;
+  --blue: #1a3a6e;
+  --accent: #00c8ff;
+  --gold: #f5c842;
+  --white: #f0f4ff;
+  --soft: #e8eeff;
+  --text: #ccd6f6;
+  --card-bg: rgba(26,58,110,0.35);
+  --glow: 0 0 40px rgba(0,200,255,0.25);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cursor {
+  position: fixed; top:0; left:0; z-index:9999; pointer-events:none;
+  width:14px; height:14px;
+  border-radius:50%;
+  background: var(--accent);
+  transition: transform 0.15s, opacity 0.2s;
+  mix-blend-mode: screen;
+}
+.cursor-ring {
+  position: fixed; top:0; left:0; z-index:9998; pointer-events:none;
+  width:40px; height:40px;
+  border-radius:50%;
+  border: 2px solid rgba(0,200,255,0.5);
+  transition: transform 0.35s cubic-bezier(0.23,1,0.32,1), opacity 0.3s;
+}
+
+/* ── STARFIELD CANVAS ── */
+#stars { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top:0; left:0; width:100%; z-index:1000;
+  display: flex; align-items:center; justify-content:space-between;
+  padding: 18px 48px;
+  background: rgba(10,22,40,0.7);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(0,200,255,0.1);
+  transition: all 0.4s;
+}
+nav.scrolled { padding: 12px 48px; background: rgba(10,22,40,0.95); }
+
+.nav-logo {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  text-decoration: none;
+}
+.nav-logo span { color: var(--gold); }
+
+.nav-links {
+  display: flex; gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  position: relative;
+  transition: color 0.3s;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom:-4px; left:0;
+  width:0; height:2px;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+.nav-links a:hover { color: var(--accent); }
+.nav-links a:hover::after { width:100%; }
+
+.nav-lang {
+  display: flex; gap:8px;
+}
+.lang-btn {
+  padding: 5px 12px;
+  border: 1px solid rgba(0,200,255,0.3);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-family: 'Unbounded', sans-serif;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.lang-btn.active, .lang-btn:hover {
+  background: var(--accent);
+  color: var(--navy);
+  border-color: var(--accent);
+}
+
+/* ── HERO ── */
+#hero {
+  position: relative; z-index:1;
+  min-height: 100vh;
+  display: flex; flex-direction:column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  overflow: hidden;
+}
+
+.hero-badge {
+  display: inline-flex; align-items:center; gap:8px;
+  padding: 8px 20px;
+  border: 1px solid rgba(0,200,255,0.4);
+  border-radius: 30px;
+  background: rgba(0,200,255,0.08);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 32px;
+  animation: fadeSlideDown 0.8s ease both;
+}
+.hero-badge::before {
+  content: '';
+  width:8px; height:8px;
+  border-radius:50%;
+  background: var(--accent);
+  animation: pulse 2s infinite;
+}
+
+.hero-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+  animation: fadeSlideUp 1s 0.2s ease both;
+}
+.hero-title .num {
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: block;
+}
+.hero-title .sub {
+  font-size: 0.4em;
+  font-weight: 300;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
+  display: block;
+  letter-spacing: 0.05em;
+  margin-top: 8px;
+}
+
+.hero-desc {
+  max-width: 560px;
+  color: var(--text);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  margin-bottom: 48px;
+  animation: fadeSlideUp 1s 0.4s ease both;
+}
+
+.hero-actions {
+  display: flex; gap:16px; flex-wrap:wrap; justify-content:center;
+  animation: fadeSlideUp 1s 0.6s ease both;
+}
+
+.btn-primary {
+  padding: 16px 40px;
+  background: linear-gradient(135deg, var(--accent), #0077ff);
+  border: none;
+  border-radius: 50px;
+  color: var(--navy);
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex; align-items:center; gap:10px;
+  transition: all 0.3s;
+  box-shadow: 0 0 30px rgba(0,200,255,0.4);
+}
+.btn-primary:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 0 50px rgba(0,200,255,0.6);
+}
+
+.btn-ghost {
+  padding: 16px 40px;
+  background: transparent;
+  border: 2px solid rgba(0,200,255,0.4);
+  border-radius: 50px;
+  color: var(--accent);
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex; align-items:center; gap:10px;
+  transition: all 0.3s;
+}
+.btn-ghost:hover {
+  background: rgba(0,200,255,0.1);
+  border-color: var(--accent);
+  transform: translateY(-3px);
+}
+
+/* Hero stats row */
+.hero-stats {
+  display: flex; gap: 60px; flex-wrap:wrap; justify-content:center;
+  margin-top: 80px;
+  animation: fadeSlideUp 1s 0.8s ease both;
+}
+.stat-item { text-align:center; }
+.stat-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 2.8rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: block;
+}
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+
+/* Floating orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.25;
+  pointer-events: none;
+  animation: orbFloat 8s ease-in-out infinite;
+}
+.orb-1 { width:500px; height:500px; background: radial-gradient(circle, #00c8ff, transparent); top:-100px; left:-150px; animation-delay:0s; }
+.orb-2 { width:400px; height:400px; background: radial-gradient(circle, #f5c842, transparent); bottom:0; right:-100px; animation-delay:3s; }
+.orb-3 { width:300px; height:300px; background: radial-gradient(circle, #0077ff, transparent); top:50%; left:50%; animation-delay:1.5s; }
+
+/* ── SCROLL INDICATOR ── */
+.scroll-hint {
+  position: absolute; bottom:32px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  color: var(--text); font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase;
+  animation: bounce 2s infinite;
+}
+.scroll-hint .line {
+  width:1px; height:50px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+}
+
+/* ── SECTION SHARED ── */
+section { position: relative; z-index:1; padding: 100px 0; }
+.container { max-width: 1200px; margin:0 auto; padding:0 48px; }
+
+.section-tag {
+  display: inline-block;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+
+.section-title em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.section-sub {
+  color: var(--text);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  max-width: 540px;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  width: 100%; height: 1px;
+  background: linear-gradient(to right, transparent, rgba(0,200,255,0.3), transparent);
+  margin: 0;
+}
+
+/* ── ABOUT SECTION ── */
+#about { background: rgba(26,58,110,0.08); }
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.about-visual {
+  position: relative;
+}
+.about-img-frame {
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(0,200,255,0.15), rgba(0,119,255,0.1));
+  border: 1px solid rgba(0,200,255,0.2);
+  display: flex; align-items:center; justify-content:center;
+  font-size: 6rem;
+  position: relative;
+  overflow: hidden;
+}
+.about-img-frame::before {
+  content: '';
+  position: absolute; inset:0;
+  background: linear-gradient(135deg, transparent, rgba(0,200,255,0.05));
+}
+.about-img-frame .building-svg { width:80%; }
+
+.about-badge {
+  position: absolute;
+  bottom: -20px; right: -20px;
+  background: linear-gradient(135deg, var(--gold), #ffaa00);
+  border-radius: 20px;
+  padding: 20px 24px;
+  text-align: center;
+  color: var(--navy);
+  font-family: 'Unbounded', sans-serif;
+}
+.about-badge .year { font-size:2rem; font-weight:900; display:block; }
+.about-badge .year-label { font-size:0.7rem; font-weight:700; letter-spacing:0.1em; }
+
+.about-features {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.feature-chip {
+  display: flex; align-items:center; gap:10px;
+  padding: 14px 18px;
+  background: var(--card-bg);
+  border: 1px solid rgba(0,200,255,0.15);
+  border-radius: 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s;
+}
+.feature-chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--glow);
+}
+.feature-chip .icon { font-size: 1.3rem; }
+
+/* ── STATS SECTION ── */
+#stats { padding: 80px 0; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  background: rgba(0,200,255,0.08);
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(0,200,255,0.15);
+}
+.stat-card {
+  padding: 48px 32px;
+  text-align:center;
+  background: rgba(10,22,40,0.6);
+  position:relative;
+  transition: background 0.3s;
+}
+.stat-card:hover { background: rgba(0,200,255,0.06); }
+.stat-card::after {
+  content: '';
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  width:0; height:2px;
+  background: var(--accent);
+  transition: width 0.4s;
+}
+.stat-card:hover::after { width:60%; }
+
+.stat-card .big {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 3.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: block;
+  counter-reset: none;
+}
+.stat-card .label {
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 8px;
+  display:block;
+}
+
+/* ── CLASSROOMS / FEATURES ── */
+#classrooms { }
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 60px;
+}
+.room-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(0,200,255,0.12);
+  border-radius: 20px;
+  padding: 36px 28px;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s;
+  cursor: default;
+}
+.room-card::before {
+  content: '';
+  position: absolute; top:0; left:0; right:0;
+  height: 3px;
+  background: linear-gradient(to right, var(--accent), var(--gold));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s;
+}
+.room-card:hover::before { transform: scaleX(1); }
+.room-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(0,200,255,0.35);
+  box-shadow: var(--glow);
+}
+.room-icon {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  display: block;
+}
+.room-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--white);
+}
+.room-desc {
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+.room-count {
+  margin-top: 20px;
+  display: inline-block;
+  padding: 6px 16px;
+  background: rgba(0,200,255,0.1);
+  border: 1px solid rgba(0,200,255,0.25);
+  border-radius: 20px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ── TIMELINE ── */
+#history { background: rgba(26,58,110,0.06); }
+
+.timeline {
+  margin-top: 60px;
+  position: relative;
+  padding-left: 48px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 12px; top:0; bottom:0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent), var(--gold), transparent);
+}
+.tl-item {
+  position: relative;
+  margin-bottom: 56px;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all 0.6s;
+}
+.tl-item.visible { opacity:1; transform:translateX(0); }
+.tl-dot {
+  position: absolute;
+  left: -42px; top: 4px;
+  width: 16px; height:16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--navy);
+  box-shadow: 0 0 12px var(--accent);
+}
+.tl-year {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+}
+.tl-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.tl-text { color: var(--text); font-size:0.9rem; line-height:1.7; max-width:600px; }
+
+/* ── GALLERY ── */
+#gallery { }
+
+.gallery-intro { margin-bottom: 48px; }
+
+.gallery-track-wrap {
+  overflow: hidden;
+  border-radius: 20px;
+  margin-bottom: 24px;
+  position: relative;
+}
+.gallery-track {
+  display: flex;
+  gap: 20px;
+  animation: scrollTrack 30s linear infinite;
+  width: max-content;
+}
+.gallery-track:hover { animation-play-state: paused; }
+.gallery-track-wrap:nth-child(3) .gallery-track {
+  animation-direction: reverse;
+  animation-duration: 25s;
+}
+
+.gallery-card {
+  width: 280px; height: 200px;
+  border-radius: 16px;
+  border: 1px solid rgba(0,200,255,0.15);
+  background: var(--card-bg);
+  display: flex; align-items:center; justify-content:center;
+  font-size: 4rem;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s;
+}
+.gallery-card:hover { transform: scale(1.04); border-color: var(--accent); }
+.gallery-card .label-overlay {
+  position: absolute; bottom:0; left:0; right:0;
+  padding: 12px 16px;
+  background: linear-gradient(to top, rgba(10,22,40,0.9), transparent);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* Each gallery card unique bg */
+.gc-1 { background: linear-gradient(135deg, rgba(0,60,120,0.5), rgba(0,200,255,0.15)); }
+.gc-2 { background: linear-gradient(135deg, rgba(60,0,120,0.5), rgba(200,0,255,0.1)); }
+.gc-3 { background: linear-gradient(135deg, rgba(0,100,60,0.5), rgba(0,255,120,0.1)); }
+.gc-4 { background: linear-gradient(135deg, rgba(120,60,0,0.5), rgba(255,200,0,0.15)); }
+.gc-5 { background: linear-gradient(135deg, rgba(0,40,100,0.5), rgba(0,120,255,0.2)); }
+.gc-6 { background: linear-gradient(135deg, rgba(100,0,40,0.5), rgba(255,0,80,0.1)); }
+
+/* ── TEACHERS ── */
+#teachers { background: rgba(26,58,110,0.06); }
+
+.teachers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 60px;
+}
+.teacher-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(0,200,255,0.12);
+  border-radius: 20px;
+  padding: 28px 20px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  transition: all 0.4s;
+}
+.teacher-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(0,200,255,0.35);
+  box-shadow: var(--glow);
+}
+.teacher-avatar {
+  width: 72px; height:72px;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 2rem;
+  border: 2px solid rgba(0,200,255,0.3);
+}
+.teacher-name {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.teacher-subject {
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+/* ── ACHIEVEMENTS ── */
+#achievements { }
+
+.ach-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 60px;
+}
+.ach-card {
+  display: flex; gap: 20px;
+  background: var(--card-bg);
+  border: 1px solid rgba(0,200,255,0.12);
+  border-radius: 20px;
+  padding: 28px;
+  backdrop-filter: blur(10px);
+  align-items: flex-start;
+  transition: all 0.4s;
+}
+.ach-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0,200,255,0.3);
+  box-shadow: var(--glow);
+}
+.ach-icon {
+  font-size: 2.4rem;
+  flex-shrink:0;
+  width:60px; height:60px;
+  border-radius:16px;
+  background: rgba(0,200,255,0.1);
+  display:flex; align-items:center; justify-content:center;
+  border: 1px solid rgba(0,200,255,0.2);
+}
+.ach-title { font-family:'Unbounded',sans-serif; font-size:0.95rem; font-weight:700; margin-bottom:8px; }
+.ach-desc { color:var(--text); font-size:0.86rem; line-height:1.65; }
+
+/* ── CONTACT / CTA ── */
+#contact { background: rgba(26,58,110,0.08); }
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.contact-info { }
+.contact-item {
+  display: flex; gap:16px; align-items:flex-start;
+  margin-bottom: 28px;
+}
+.contact-icon {
+  width:48px; height:48px;
+  border-radius:14px;
+  background: rgba(0,200,255,0.1);
+  border: 1px solid rgba(0,200,255,0.2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.3rem;
+  flex-shrink:0;
+}
+.contact-label { font-size:0.75rem; color:var(--text); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:4px; }
+.contact-val { font-weight:700; font-size:1rem; }
+.contact-val a { color:var(--accent); text-decoration:none; }
+
+.contact-form-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(0,200,255,0.15);
+  border-radius: 24px;
+  padding: 40px;
+  backdrop-filter: blur(16px);
+}
+.form-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 28px;
+}
+.form-group { margin-bottom:20px; }
+.form-label { display:block; font-size:0.78rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--text); margin-bottom:8px; }
+.form-input {
+  width:100%;
+  padding: 14px 18px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(0,200,255,0.2);
+  border-radius: 12px;
+  color: var(--white);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.3s;
+}
+.form-input:focus { border-color: var(--accent); background: rgba(0,200,255,0.05); }
+.form-input::placeholder { color: rgba(204,214,246,0.4); }
+textarea.form-input { resize:vertical; min-height:100px; }
+
+/* ── FOOTER ── */
+footer {
+  position:relative; z-index:1;
+  padding: 48px 0 32px;
+  border-top: 1px solid rgba(0,200,255,0.1);
+  text-align: center;
+}
+.footer-logo {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--accent);
+  margin-bottom: 16px;
+  display:block;
+}
+.footer-logo span { color: var(--gold); }
+.footer-links {
+  display:flex; gap:32px; justify-content:center; flex-wrap:wrap;
+  margin-bottom: 32px;
+}
+.footer-links a {
+  color:var(--text); text-decoration:none;
+  font-size:0.85rem; font-weight:600;
+  transition: color 0.3s;
+}
+.footer-links a:hover { color:var(--accent); }
+.footer-social {
+  display:flex; gap:16px; justify-content:center;
+  margin-bottom: 32px;
+}
+.social-btn {
+  width:44px; height:44px;
+  border-radius:12px;
+  background: rgba(0,200,255,0.08);
+  border: 1px solid rgba(0,200,255,0.2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.1rem;
+  text-decoration:none;
+  transition: all 0.3s;
+}
+.social-btn:hover { background: rgba(0,200,255,0.2); transform:translateY(-3px); }
+.footer-copy { color:var(--text); font-size:0.8rem; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeSlideDown {
+  from { opacity:0; transform:translateY(-20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeSlideUp {
+  from { opacity:0; transform:translateY(30px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-30px) scale(1.05); }
+  66% { transform: translate(-20px,20px) scale(0.95); }
+}
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.5; transform:scale(1.4); }
+}
+@keyframes bounce {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(10px); }
+}
+@keyframes scrollTrack {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes counterUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* Reveal on scroll */
+.reveal {
+  opacity:0;
+  transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity:1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  .container { padding: 0 24px; }
+  .about-grid, .contact-grid { grid-template-columns:1fr; gap:40px; }
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+  .rooms-grid, .teachers-grid { grid-template-columns: 1fr; }
+  .ach-grid { grid-template-columns: 1fr; }
+  .hero-stats { gap: 32px; }
+  .about-badge { right: 0; }
+}
+
+/* ── PARTICLE CONTAINER ── */
+.particles { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.particle {
+  position:absolute;
+  border-radius:50%;
+  background: rgba(0,200,255,0.6);
+  animation: particleDrift linear infinite;
+}
+@keyframes particleDrift {
+  0% { transform: translateY(100vh) scale(0); opacity:0; }
+  10% { opacity:1; }
+  90% { opacity:0.5; }
+  100% { transform: translateY(-10vh) scale(1); opacity:0; }
+}
+
+/* MENU MOBILE */
+.hamburger {
+  display:none;
+  flex-direction:column; gap:5px;
+  cursor:pointer;
+  padding:4px;
+}
+.hamburger span {
+  display:block; width:24px; height:2px;
+  background: var(--accent); border-radius:2px;
+  transition: all 0.3s;
+}
+@media (max-width:768px) { .hamburger { display:flex; } }
+
+/* PRELOADER */
+#preloader {
+  position:fixed; inset:0; z-index:10000;
+  background: var(--navy);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:24px;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+#preloader.hidden { opacity:0; visibility:hidden; }
+.pre-logo {
+  font-family:'Unbounded',sans-serif;
+  font-size:4rem; font-weight:900;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.pre-bar {
+  width:200px; height:3px;
+  background: rgba(255,255,255,0.1);
+  border-radius:3px;
+  overflow:hidden;
+}
+.pre-fill {
+  height:100%;
+  background: linear-gradient(to right, var(--accent), var(--gold));
+  border-radius:3px;
+  animation: preLoad 1.8s ease forwards;
+}
+@keyframes preLoad {
+  0% { width:0%; }
+  100% { width:100%; }
+}
+.pre-text {
+  color:var(--text);
+  font-size:0.8rem;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  font-family:'Unbounded',sans-serif;
+}
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="pre-logo">329</div>
+  <div class="pre-bar"><div class="pre-fill"></div></div>
+  <div class="pre-text">Yuklanmoqda...</div>
+</div>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- STARFIELD -->
+<canvas id="stars"></canvas>
+
+<!-- PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">329<span>.</span>MAKTAB</a>
+  <ul class="nav-links">
+    <li><a href="#about">Maktab haqida</a></li>
+    <li><a href="#classrooms">Xonalar</a></li>
+    <li><a href="#history">Tarix</a></li>
+    <li><a href="#gallery">Galereya</a></li>
+    <li><a href="#teachers">O'qituvchilar</a></li>
+    <li><a href="#achievements">Yutuqlar</a></li>
+    <li><a href="#contact">Aloqa</a></li>
+  </ul>
+  <div class="nav-lang">
+    <button class="lang-btn active" onclick="setLang('uz')">UZ</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="hero-badge" id="lang-badge">🇺🇿 Toshkent shahri · Sergeli tumani</div>
+
+  <h1 class="hero-title">
+    <span class="num">329</span>
+    <span class="sub" id="lang-hero-sub">Umumiy o'rta ta'lim maktabi</span>
+  </h1>
+
+  <p class="hero-desc" id="lang-hero-desc">
+    Toshkentdagi zamonaviy, 1680 o'rinli maktab. Ilg'or ta'lim, zamonaviy texnologiyalar va yorqin kelajak uchun sifatli ta'lim muhiti.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#about" class="btn-primary">
+      <span id="lang-btn1">Maktab haqida</span> →
+    </a>
+    <a href="#contact" class="btn-ghost">
+      <span id="lang-btn2">Bog'lanish</span>
+    </a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num counter" data-target="1680">0</span>
+      <span class="stat-label" id="lang-s1">O'rin</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num counter" data-target="48">0</span>
+      <span class="stat-label" id="lang-s2">Sinf xonasi</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num counter" data-target="20">0</span>
+      <span class="stat-label" id="lang-s3">Fan xonasi</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num counter" data-target="4">0</span>
+      <span class="stat-label" id="lang-s4">Qavat</span>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="line"></div>
+    SCROLL
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="about-img-frame">
+          <svg class="building-svg" viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- School building illustration -->
+            <rect x="20" y="80" width="260" height="110" rx="4" fill="rgba(0,200,255,0.1)" stroke="rgba(0,200,255,0.4)" stroke-width="1.5"/>
+            <!-- Floors lines -->
+            <line x1="20" y1="110" x2="280" y2="110" stroke="rgba(0,200,255,0.2)" stroke-width="1"/>
+            <line x1="20" y1="140" x2="280" y2="140" stroke="rgba(0,200,255,0.2)" stroke-width="1"/>
+            <line x1="20" y1="170" x2="280" y2="170" stroke="rgba(0,200,255,0.2)" stroke-width="1"/>
+            <!-- Windows -->
+            <rect x="35" y="88" width="22" height="16" rx="2" fill="rgba(245,200,66,0.5)" stroke="rgba(245,200,66,0.7)" stroke-width="1"/>
+            <rect x="65" y="88" width="22" height="16" rx="2" fill="rgba(0,200,255,0.3)" stroke="rgba(0,200,255,0.5)" stroke-width="1"/>
+            <rect x="95" y="88" width="22" height="16" rx="2" fill="rgba(245,200,66,0.5)" stroke="rgba(245,200,66,0.7)" stroke-width="1"/>
+            <rect x="185" y="88" width="22" height="16" rx="2" fill="rgba(0,200,255,0.3)" stroke="rgba(0,200,255,0.5)" stroke-width="1"/>
+            <rect x="215" y="88" width="22" height="16" rx="2" fill="rgba(245,200,66,0.5)" stroke="rgba(245,200,66,0.7)" stroke-width="1"/>
+            <rect x="245" y="88" width="22" height="16" rx="2" fill="rgba(0,200,255,0.3)" stroke="rgba(0,200,255,0.5)" stroke-width="1"/>
+            <!-- Second floor windows -->
+            <rect x="35" y="118" width="22" height="16" rx="2" fill="rgba(0,200,255,0.2)" stroke="rgba(0,200,255,0.4)" stroke-width="1"/>
+            <rect x="65" y="118" width="22" height="16" rx="2" fill="rgba(245,200,66,0.4)" stroke="rgba(245,200,66,0.6)" stroke-width="1"/>
+            <rect x="215" y="118" width="22" height="16" rx="2" fill="rgba(0,200,255,0.2)" stroke="rgba(0,200,255,0.4)" stroke-width="1"/>
+            <rect x="245" y="118" width="22" height="16" rx="2" fill="rgba(245,200,66,0.4)" stroke="rgba(245,200,66,0.6)" stroke-width="1"/>
+            <!-- Door -->
+            <rect x="130" y="148" width="40" height="42" rx="3" fill="rgba(0,200,255,0.15)" stroke="rgba(0,200,255,0.5)" stroke-width="1.5"/>
+            <!-- Roof decoration -->
+            <rect x="60" y="60" width="180" height="24" rx="4" fill="rgba(26,58,110,0.8)" stroke="rgba(0,200,255,0.3)" stroke-width="1"/>
+            <text x="150" y="77" font-family="sans-serif" font-size="11" fill="rgba(0,200,255,0.9)" text-anchor="middle" font-weight="bold">329-MAKTAB</text>
+            <!-- Flag -->
+            <line x1="150" y1="20" x2="150" y2="60" stroke="rgba(0,200,255,0.5)" stroke-width="1.5"/>
+            <rect x="150" y="20" width="30" height="18" rx="2" fill="rgba(0,200,255,0.4)" stroke="rgba(0,200,255,0.6)" stroke-width="1"/>
+            <!-- Ground -->
+            <rect x="0" y="188" width="300" height="12" rx="0" fill="rgba(0,200,255,0.06)"/>
+            <!-- Stars/sparkles -->
+            <circle cx="270" cy="40" r="2" fill="rgba(245,200,66,0.8)"/>
+            <circle cx="30" cy="50" r="1.5" fill="rgba(0,200,255,0.8)"/>
+            <circle cx="260" cy="65" r="1" fill="rgba(255,255,255,0.6)"/>
+          </svg>
+        </div>
+        <div class="about-badge">
+          <span class="year">2020</span>
+          <span class="year-label">Qurilgan yil</span>
+        </div>
+      </div>
+
+      <div class="about-content">
+        <div class="section-tag reveal">📚 Maktab haqida</div>
+        <h2 class="section-title reveal reveal-delay-1" id="lang-about-title">
+          Zamonaviy ta'lim <em>markazi</em>
+        </h2>
+        <p class="section-sub reveal reveal-delay-2" id="lang-about-desc">
+          329-maktab 2020-yilda Toshkentning Sergeli-5A mikrorayonida qurilgan. Prezident maktablari tajribasidan foydalanib bunyod etilgan bu muassasa 1680 o'rin uchun mo'ljallangan va zamonaviy ta'lim muhitini taqdim etadi.
+        </p>
+
+        <div class="about-features reveal reveal-delay-3">
+          <div class="feature-chip"><span class="icon">🔬</span> Laboratoriyalar</div>
+          <div class="feature-chip"><span class="icon">📖</span> Elektron kutubxona</div>
+          <div class="feature-chip"><span class="icon">⚽</span> Sport maydoni</div>
+          <div class="feature-chip"><span class="icon">🎵</span> Musiqa xonasi</div>
+          <div class="feature-chip"><span class="icon">🏥</span> Tibbiy markaz</div>
+          <div class="feature-chip"><span class="icon">🎭</span> Aktlar zali</div>
+          <div class="feature-chip"><span class="icon">🍽️</span> Oshxona</div>
+          <div class="feature-chip"><span class="icon">💻</span> IT xonasi</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ STATS ═══════════ -->
+<section id="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <span class="big counter2" data-target="1680">0</span>
+        <span class="label" id="lang-st1">O'quvchilar uchun o'rin</span>
+      </div>
+      <div class="stat-card reveal reveal-delay-1">
+        <span class="big counter2" data-target="48">0</span>
+        <span class="label" id="lang-st2">Sinf xonalari</span>
+      </div>
+      <div class="stat-card reveal reveal-delay-2">
+        <span class="big counter2" data-target="14">0</span>
+        <span class="label" id="lang-st3">Chet tili xonalari</span>
+      </div>
+      <div class="stat-card reveal reveal-delay-3">
+        <span class="big counter2" data-target="4">0</span>
+        <span class="label" id="lang-st4">Qavatli bino</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CLASSROOMS ═══════════ -->
+<section id="classrooms">
+  <div class="container">
+    <div class="section-tag reveal">🏛️ Infratuzilma</div>
+    <h2 class="section-title reveal reveal-delay-1" id="lang-rooms-title">Xona va <em>imkoniyatlar</em></h2>
+    <p class="section-sub reveal reveal-delay-2" id="lang-rooms-desc">
+      Maktabimizda o'quvchilarning har tomonlama rivojlanishi uchun barcha sharoit yaratilgan.
+    </p>
+
+    <div class="rooms-grid">
+      <div class="room-card reveal">
+        <span class="room-icon">🔬</span>
+        <div class="room-title" id="lang-r1t">Laboratoriyalar</div>
+        <div class="room-desc" id="lang-r1d">Zamonaviy jihozlar bilan ta'minlangan fizika, kimyo va biologiya laboratoriyalari. O'quvchilar amaliy tajribalar o'tkazadi.</div>
+        <span class="room-count">5 xona</span>
+      </div>
+      <div class="room-card reveal reveal-delay-1">
+        <span class="room-icon">💻</span>
+        <div class="room-title" id="lang-r2t">IT va Kompyuter xonasi</div>
+        <div class="room-desc" id="lang-r2d">Yuqori tezlikdagi internet va zamonaviy kompyuterlar bilan jihozlangan. Raqamli savodxonlik va dasturlash darslarida foydalaniladi.</div>
+        <span class="room-count">2 xona</span>
+      </div>
+      <div class="room-card reveal reveal-delay-2">
+        <span class="room-icon">📚</span>
+        <div class="room-title" id="lang-r3t">Elektron kutubxona</div>
+        <div class="room-desc" id="lang-r3d">Ming dan ortiq kitob va elektron resurslar. O'quvchilar mustaqil o'qish va tadqiqot ishlari olib boradi.</div>
+        <span class="room-count">1 xona</span>
+      </div>
+      <div class="room-card reveal reveal-delay-1">
+        <span class="room-icon">🎵</span>
+        <div class="room-title" id="lang-r4t">Musiqa xonasi</div>
+        <div class="room-desc" id="lang-r4d">Prezidentimiz tashabbusi bilan har bir o'quvchi kamida bitta musiqa asbobini chalishni o'rganadi. Piano, gitara va milliy asboblar mavjud.</div>
+        <span class="room-count">1 xona</span>
+      </div>
+      <div class="room-card reveal reveal-delay-2">
+        <span class="room-icon">⚽</span>
+        <div class="room-title" id="lang-r5t">Sport majmualari</div>
+        <div class="room-desc" id="lang-r5d">Katta sport zali, ochiq maydon, shaxmat xonasi. Jismoniy tarbiya va sog'lom turmush tarzi uchun to'liq imkoniyat.</div>
+        <span class="room-count">3 maydon</span>
+      </div>
+      <div class="room-card reveal reveal-delay-3">
+        <span class="room-icon">🎭</span>
+        <div class="room-title" id="lang-r6t">Aktlar zali</div>
+        <div class="room-desc" id="lang-r6d">Zamonaviy sahnasi va yoritish tizimi bilan jihozlangan katta aktlar zali. Konsert va tadbirlar o'tkazish uchun mo'ljallangan.</div>
+        <span class="room-count">500 o'rin</span>
+      </div>
+      <div class="room-card reveal reveal-delay-1">
+        <span class="room-icon">👨‍🍳</span>
+        <div class="room-title" id="lang-r7t">Oshxona</div>
+        <div class="room-desc" id="lang-r7d">Sifatli va foydali ovqat tayyorlanadigan zamonaviy oshxona. O'quvchilarning to'g'ri oziqlanishi uchun menyular tuzilgan.</div>
+        <span class="room-count">1 xona</span>
+      </div>
+      <div class="room-card reveal reveal-delay-2">
+        <span class="room-icon">🌍</span>
+        <div class="room-title" id="lang-r8t">Chet tili xonalari</div>
+        <div class="room-desc" id="lang-r8d">Ingliz, rus va boshqa chet tillarini o'rganish uchun maxsus jihozlangan xonalar. Audio-video qurilmalar bilan ta'minlangan.</div>
+        <span class="room-count">14 xona</span>
+      </div>
+      <div class="room-card reveal reveal-delay-3">
+        <span class="room-icon">🏥</span>
+        <div class="room-title" id="lang-r9t">Tibbiy markaz</div>
+        <div class="room-desc" id="lang-r9d">Malakali tibbiy xodimlar bilan ta'minlangan. O'quvchilarning sog'lig'ini kuzatib borish va birinchi yordam ko'rsatish imkoni mavjud.</div>
+        <span class="room-count">1 markaz</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ HISTORY / TIMELINE ═══════════ -->
+<section id="history">
+  <div class="container">
+    <div class="section-tag reveal">📅 Tarix</div>
+    <h2 class="section-title reveal reveal-delay-1">Maktabimiz <em>tarixi</em></h2>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2019</div>
+        <div class="tl-title">Qurilish boshlandi</div>
+        <div class="tl-text">Toshkentning Sergeli tumanida aholi soni ortib borayotganligi sababli 4 ta yangi maktab qurish boshlandi. 329-maktab shular jumlasidan biri bo'ldi. Qurilishda Prezident maktablari tajribasidan foydalanildi.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2020</div>
+        <div class="tl-title">Maktab ochildi</div>
+        <div class="tl-text">Sergeli-5A mikrorayonida 329-maktab rasman ishga tushirildi. O'zbekiston Prezidenti Shavkat Mirziyoyev maktab faoliyati bilan tanishdi va o'quvchilar, ota-onalar uchun bu maktab haqiqiy sovg'a bo'ldi dedi.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2021</div>
+        <div class="tl-title">Raqamlashtirish</div>
+        <div class="tl-text">Maktab.uz platformasiga ulanildi. O'quvchilar, o'qituvchilar va ota-onalar uchun raqamli ta'lim imkoniyatlari kengaytirildi. Dars jadvali va baholar onlayn tizimga o'tkazildi.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2022</div>
+        <div class="tl-title">Rivojlanish va yutuqlar</div>
+        <div class="tl-text">O'quvchilar turli olimpiada va musobaqalarda qatnasha boshladilar. Sport musobaqalari va madaniy tadbirlar maktab hayotining ajralmas qismiga aylandi.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2024–2026</div>
+        <div class="tl-title">Yangi bosqich</div>
+        <div class="tl-text">Zamonaviy ta'lim standartlariga muvofiq yangi dasturlar joriy etildi. Career guidance xonalari faollashtirildi. Kasb yo'naltirish mashg'ulotlari 7-sinfdan boshlanadi.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ GALLERY ═══════════ -->
+<section id="gallery">
+  <div class="container">
+    <div class="gallery-intro">
+      <div class="section-tag reveal">🖼️ Galereya</div>
+      <h2 class="section-title reveal reveal-delay-1">Maktab <em>hayoti</em></h2>
+      <p class="section-sub reveal reveal-delay-2">Maktabimizning ichki va tashqi ko'rinishlari, tadbirlar va kundalik hayot.</p>
+    </div>
+  </div>
+
+  <div class="gallery-track-wrap">
+    <div class="gallery-track">
+      <div class="gallery-card gc-1"><span>🏫</span><div class="label-overlay">Maktab binosi</div></div>
+      <div class="gallery-card gc-2"><span>📚</span><div class="label-overlay">Kutubxona</div></div>
+      <div class="gallery-card gc-3"><span>⚽</span><div class="label-overlay">Sport maydoni</div></div>
+      <div class="gallery-card gc-4"><span>🔬</span><div class="label-overlay">Laboratoriya</div></div>
+      <div class="gallery-card gc-5"><span>🎵</span><div class="label-overlay">Musiqa darsi</div></div>
+      <div class="gallery-card gc-6"><span>🖥️</span><div class="label-overlay">IT xona</div></div>
+      <!-- duplicate for loop -->
+      <div class="gallery-card gc-1"><span>🏫</span><div class="label-overlay">Maktab binosi</div></div>
+      <div class="gallery-card gc-2"><span>📚</span><div class="label-overlay">Kutubxona</div></div>
+      <div class="gallery-card gc-3"><span>⚽</span><div class="label-overlay">Sport maydoni</div></div>
+      <div class="gallery-card gc-4"><span>🔬</span><div class="label-overlay">Laboratoriya</div></div>
+      <div class="gallery-card gc-5"><span>🎵</span><div class="label-overlay">Musiqa darsi</div></div>
+      <div class="gallery-card gc-6"><span>🖥️</span><div class="label-overlay">IT xona</div></div>
+    </div>
+  </div>
+
+  <div class="gallery-track-wrap">
+    <div class="gallery-track">
+      <div class="gallery-card gc-5"><span>🎭</span><div class="label-overlay">Aktlar zali</div></div>
+      <div class="gallery-card gc-4"><span>🏆</span><div class="label-overlay">Yutuqlar</div></div>
+      <div class="gallery-card gc-3"><span>🎨</span><div class="label-overlay">San'at darsi</div></div>
+      <div class="gallery-card gc-2"><span>♟️</span><div class="label-overlay">Shaxmat</div></div>
+      <div class="gallery-card gc-1"><span>🌱</span><div class="label-overlay">Bog' maydoni</div></div>
+      <div class="gallery-card gc-6"><span>🍽️</span><div class="label-overlay">Oshxona</div></div>
+      <div class="gallery-card gc-5"><span>🎭</span><div class="label-overlay">Aktlar zali</div></div>
+      <div class="gallery-card gc-4"><span>🏆</span><div class="label-overlay">Yutuqlar</div></div>
+      <div class="gallery-card gc-3"><span>🎨</span><div class="label-overlay">San'at darsi</div></div>
+      <div class="gallery-card gc-2"><span>♟️</span><div class="label-overlay">Shaxmat</div></div>
+      <div class="gallery-card gc-1"><span>🌱</span><div class="label-overlay">Bog' maydoni</div></div>
+      <div class="gallery-card gc-6"><span>🍽️</span><div class="label-overlay">Oshxona</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ TEACHERS ═══════════ -->
+<section id="teachers">
+  <div class="container">
+    <div class="section-tag reveal">👩‍🏫 Jamoa</div>
+    <h2 class="section-title reveal reveal-delay-1">Bizning <em>o'qituvchilar</em></h2>
+    <p class="section-sub reveal reveal-delay-2">Maktabimiz o'qituvchilari raqobatbardosh tanlov asosida, test natijalari bo'yicha ishga qabul qilingan.</p>
+
+    <div class="teachers-grid">
+      <div class="teacher-card reveal">
+        <div class="teacher-avatar" style="background:rgba(0,200,255,0.15);">👨‍💼</div>
+        <div class="teacher-name">Direktori</div>
+        <div class="teacher-subject">Maktab rahbari</div>
+      </div>
+      <div class="teacher-card reveal reveal-delay-1">
+        <div class="teacher-avatar" style="background:rgba(245,200,66,0.15);">👩‍🔬</div>
+        <div class="teacher-name">Aniq fanlar</div>
+        <div class="teacher-subject">Matematika · Fizika · Kimyo</div>
+      </div>
+      <div class="teacher-card reveal reveal-delay-2">
+        <div class="teacher-avatar" style="background:rgba(0,119,255,0.15);">👨‍💻</div>
+        <div class="teacher-name">Texnologiya</div>
+        <div class="teacher-subject">Informatika · Robototexnika</div>
+      </div>
+      <div class="teacher-card reveal reveal-delay-3">
+        <div class="teacher-avatar" style="background:rgba(0,200,100,0.15);">👩‍🎨</div>
+        <div class="teacher-name">Ijodiy fanlar</div>
+        <div class="teacher-subject">Musiqa · San'at · Tarix</div>
+      </div>
+      <div class="teacher-card reveal reveal-delay-1">
+        <div class="teacher-avatar" style="background:rgba(200,0,200,0.15);">🌍</div>
+        <div class="teacher-name">Chet tillari</div>
+        <div class="teacher-subject">Ingliz · Rus · Nemis tili</div>
+      </div>
+      <div class="teacher-card reveal reveal-delay-2">
+        <div class="teacher-avatar" style="background:rgba(255,100,0,0.15);">⚽</div>
+        <div class="teacher-name">Jismoniy tarbiya</div>
+        <div class="teacher-subject">Sport · Sog'lom hayot</div>
+      </div>
+      <div class="teacher-card reveal reveal-delay-3">
+        <div class="teacher-avatar" style="background:rgba(0,200,255,0.15);">📖</div>
+        <div class="teacher-name">Ona tili</div>
+        <div class="teacher-subject">O'zbek · Adabiyot</div>
+      </div>
+      <div class="teacher-card reveal reveal-delay-1">
+        <div class="teacher-avatar" style="background:rgba(245,200,66,0.15);">🏥</div>
+        <div class="teacher-name">Tibbiy xodim</div>
+        <div class="teacher-subject">Sog'liq · Gigiyena</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ ACHIEVEMENTS ═══════════ -->
+<section id="achievements">
+  <div class="container">
+    <div class="section-tag reveal">🏆 Yutuqlar</div>
+    <h2 class="section-title reveal reveal-delay-1">Bizning <em>muvaffaqiyatlar</em></h2>
+
+    <div class="ach-grid">
+      <div class="ach-card reveal">
+        <div class="ach-icon">♟️</div>
+        <div>
+          <div class="ach-title">Shaxmat olimpiadalari</div>
+          <div class="ach-desc">Prezidentimiz tashabbusi bilan shaxmat ta'lim dasturiga kiritildi. O'quvchilarimiz shahar va viloyat musobaqalarida faol ishtirok etadi.</div>
+        </div>
+      </div>
+      <div class="ach-card reveal reveal-delay-1">
+        <div class="ach-icon">🎵</div>
+        <div>
+          <div class="ach-title">Musiqa festivallari</div>
+          <div class="ach-desc">Har bir o'quvchi musiqa asbobini chalishni o'rganadi. Yillik festivallar va konsertlar maktab madaniyatining asosiy qismi hisoblanadi.</div>
+        </div>
+      </div>
+      <div class="ach-card reveal reveal-delay-2">
+        <div class="ach-icon">🔬</div>
+        <div>
+          <div class="ach-title">Fan olimpiadalari</div>
+          <div class="ach-desc">Matematika, fizika, kimyo va biologiya bo'yicha shahar va respublika olimpiadalarida qatnashib, sovrinli o'rinlarni egallagan.</div>
+        </div>
+      </div>
+      <div class="ach-card reveal reveal-delay-3">
+        <div class="ach-icon">💻</div>
+        <div>
+          <div class="ach-title">IT va raqamlashtirish</div>
+          <div class="ach-desc">Maktab.uz platformasi orqali ta'limning to'liq raqamlashtirilishi amalga oshirilgan. O'qituvchilar va o'quvchilar zamonaviy texnologiyalardan foydalanadi.</div>
+        </div>
+      </div>
+      <div class="ach-card reveal reveal-delay-1">
+        <div class="ach-icon">⚽</div>
+        <div>
+          <div class="ach-title">Sport musobaqalari</div>
+          <div class="ach-desc">Futbol, basketbol va gimnastika bo'yicha tuman va shahar musobaqalarida ishtirok. O'quvchilarimiz sport ruhini namoyish etadi.</div>
+        </div>
+      </div>
+      <div class="ach-card reveal reveal-delay-2">
+        <div class="ach-icon">🌍</div>
+        <div>
+          <div class="ach-title">Chet tili bilimi</div>
+          <div class="ach-desc">14 ta ixtisoslashgan til xonasida o'quvchilar chet tillarini chuqur o'rganadi. Ingliz tili bo'yicha sertifikat imtihonlarida qatnashadi.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CONTACT ═══════════ -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="section-tag reveal">📬 Aloqa</div>
+        <h2 class="section-title reveal reveal-delay-1">Biz bilan <em>bog'laning</em></h2>
+        <p class="section-sub reveal reveal-delay-2" style="margin-bottom:40px;">
+          Savollaringiz bo'lsa yoki maktab haqida qo'shimcha ma'lumot olishni istasangiz, biz bilan bog'laning.
+        </p>
+
+        <div class="contact-item reveal">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label">Manzil</div>
+            <div class="contact-val">Toshkent sh., Yangihayot tumani, Yangikhayot-1 mahallasi, 32A</div>
+          </div>
+        </div>
+        <div class="contact-item reveal reveal-delay-1">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-label">Telefon</div>
+            <div class="contact-val"><a href="tel:+998911918448">+998 91 191 84 48</a></div>
+          </div>
+        </div>
+        <div class="contact-item reveal reveal-delay-2">
+          <div class="contact-icon">✉️</div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-val"><a href="mailto:info@maktab.uz">info@maktab.uz</a></div>
+          </div>
+        </div>
+        <div class="contact-item reveal reveal-delay-3">
+          <div class="contact-icon">🕐</div>
+          <div>
+            <div class="contact-label">Ish vaqti</div>
+            <div class="contact-val">Dushanba–Shanba: 08:00 – 17:00</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:8px;" class="reveal">
+          <a href="https://t.me/329_maktab" class="social-btn" title="Telegram">✈️</a>
+          <a href="#" class="social-btn" title="Instagram">📸</a>
+          <a href="#" class="social-btn" title="Facebook">📘</a>
+          <a href="https://329.maktab.uz" class="social-btn" title="Website">🌐</a>
+        </div>
+      </div>
+
+      <div class="contact-form-card reveal reveal-delay-2">
+        <div class="form-title">💬 Xabar yuborish</div>
+        <div class="form-group">
+          <label class="form-label">Ismingiz</label>
+          <input type="text" class="form-input" placeholder="To'liq ism">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" placeholder="email@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mavzu</label>
+          <input type="text" class="form-input" placeholder="Savol mavzusi">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Xabaringiz</label>
+          <textarea class="form-input" placeholder="Xabaringizni yozing..."></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="sendForm()">
+          Yuborish →
+        </button>
+        <div id="form-success" style="display:none;margin-top:16px;padding:14px;background:rgba(0,200,100,0.1);border:1px solid rgba(0,200,100,0.3);border-radius:12px;color:#00ff80;font-size:0.9rem;text-align:center;">
+          ✅ Xabaringiz muvaffaqiyatli yuborildi!
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  <div class="container">
+    <span class="footer-logo">329<span>.</span>MAKTAB</span>
+    <div class="footer-links">
+      <a href="#about">Maktab haqida</a>
+      <a href="#classrooms">Xonalar</a>
+      <a href="#history">Tarix</a>
+      <a href="#gallery">Galereya</a>
+      <a href="#teachers">O'qituvchilar</a>
+      <a href="#achievements">Yutuqlar</a>
+      <a href="#contact">Aloqa</a>
+      <a href="https://329.maktab.uz">Rasmiy sayt</a>
+    </div>
+    <div class="footer-social">
+      <a href="https://t.me/329_maktab" class="social-btn">✈️</a>
+      <a href="#" class="social-btn">📸</a>
+      <a href="#" class="social-btn">📘</a>
+      <a href="https://329.maktab.uz" class="social-btn">🌐</a>
+    </div>
+    <p class="footer-copy">© 2026 329-maktab · Toshkent, O'zbekiston · Yangihayot tumani</p>
+  </div>
+</footer>
+
+<script>
+// ── PRELOADER ──
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('preloader').classList.add('hidden');
+  }, 2000);
+});
+
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.transform = `translate(${mx-7}px,${my-7}px)`;
+});
+function animRing(){
+  rx += (mx-rx-20)*0.12;
+  ry += (my-ry-20)*0.12;
+  ring.style.transform = `translate(${rx}px,${ry}px)`;
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.room-card,.teacher-card,.ach-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform += ' scale(2)'; ring.style.transform += ' scale(1.5)'; });
+  el.addEventListener('mouseleave', () => {});
+});
+
+// ── STARFIELD ──
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+for(let i=0;i<180;i++){
+  stars.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    r: Math.random()*1.5+0.3,
+    opacity: Math.random()*0.7+0.1,
+    speed: Math.random()*0.3+0.05,
+    twinkle: Math.random()*Math.PI*2
+  });
+}
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(s => {
+    s.twinkle += 0.015;
+    const op = s.opacity*(0.6+0.4*Math.sin(s.twinkle));
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle = `rgba(200,220,255,${op})`;
+    ctx.fill();
+    s.y -= s.speed;
+    if(s.y < -2) { s.y = canvas.height+2; s.x = Math.random()*canvas.width; }
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// ── PARTICLES ──
+const particleContainer = document.getElementById('particles');
+for(let i=0;i<25;i++){
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random()*4+2;
+  p.style.cssText = `
+    width:${size}px;height:${size}px;
+    left:${Math.random()*100}%;
+    animation-duration:${Math.random()*15+8}s;
+    animation-delay:${Math.random()*10}s;
+    opacity:${Math.random()*0.4+0.1};
+  `;
+  particleContainer.appendChild(p);
+}
+
+// ── NAVBAR SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── REVEAL ON SCROLL ──
+const revealEls = document.querySelectorAll('.reveal');
+const tlItems = document.querySelectorAll('.tl-item');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+revealEls.forEach(el => observer.observe(el));
+tlItems.forEach(el => observer.observe(el));
+
+// ── COUNTER ANIMATION ──
+function animateCounter(el, target, duration=2000){
+  let start=0; const step = target/60;
+  const timer = setInterval(() => {
+    start += step;
+    if(start >= target){ el.textContent = target; clearInterval(timer); return; }
+    el.textContent = Math.floor(start);
+  }, duration/60);
+}
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      const el = e.target;
+      animateCounter(el, parseInt(el.dataset.target));
+      counterObs.unobserve(el);
+    }
+  });
+}, { threshold:0.5 });
+document.querySelectorAll('.counter, .counter2').forEach(el => counterObs.observe(el));
+
+// ── LANGUAGE SWITCHER ──
+const langs = {
+  uz: {
+    badge: '🇺🇿 Toshkent shahri · Sergeli tumani',
+    heroSub: 'Umumiy o\'rta ta\'lim maktabi',
+    heroDesc: 'Toshkentdagi zamonaviy, 1680 o\'rinli maktab. Ilg\'or ta\'lim, zamonaviy texnologiyalar va yorqin kelajak uchun sifatli ta\'lim muhiti.',
+    btn1: 'Maktab haqida', btn2: 'Bog\'lanish',
+    s1:'O\'rin', s2:'Sinf xonasi', s3:'Fan xonasi', s4:'Qavat',
+    st1:'O\'quvchilar uchun o\'rin', st2:'Sinf xonalari', st3:'Chet tili xonalari', st4:'Qavatli bino',
+    aboutTitle: 'Zamonaviy ta\'lim <em>markazi</em>',
+    aboutDesc: '329-maktab 2020-yilda Toshkentning Sergeli-5A mikrorayonida qurilgan. Prezident maktablari tajribasidan foydalanib bunyod etilgan bu muassasa 1680 o\'rin uchun mo\'ljallangan.',
+    roomsTitle: 'Xona va <em>imkoniyatlar</em>',
+    roomsDesc: 'Maktabimizda o\'quvchilarning har tomonlama rivojlanishi uchun barcha sharoit yaratilgan.',
+  },
+  ru: {
+    badge: '🇺🇿 г. Ташкент · Сергелийский район',
+    heroSub: 'Средняя общеобразовательная школа',
+    heroDesc: 'Современная школа на 1680 мест в Ташкенте. Передовое образование, современные технологии и качественная среда для светлого будущего.',
+    btn1: 'О школе', btn2: 'Связаться',
+    s1:'Мест', s2:'Классных комнат', s3:'Предметных кабинетов', s4:'Этажей',
+    st1:'Мест для учеников', st2:'Классных комнат', st3:'Кабинетов иностранных языков', st4:'Этажное здание',
+    aboutTitle: 'Современный образовательный <em>центр</em>',
+    aboutDesc: 'Школа №329 открыта в 2020 году в микрорайоне Сергели-5А Ташкента. Построенная с использованием опыта президентских школ, она рассчитана на 1680 мест.',
+    roomsTitle: 'Помещения и <em>возможности</em>',
+    roomsDesc: 'В нашей школе созданы все условия для всестороннего развития учащихся.',
+  },
+  en: {
+    badge: '🇺🇿 Tashkent City · Sergeli District',
+    heroSub: 'General Secondary School',
+    heroDesc: 'A modern 1680-seat school in Tashkent. Advanced education, modern technologies, and a quality environment for a bright future.',
+    btn1: 'About School', btn2: 'Contact Us',
+    s1:'Seats', s2:'Classrooms', s3:'Subject Rooms', s4:'Floors',
+    st1:'Student Seats', st2:'Classrooms', st3:'Foreign Language Rooms', st4:'Story Building',
+    aboutTitle: 'Modern Educational <em>Center</em>',
+    aboutDesc: 'School #329 was opened in 2020 in the Sergeli-5A microdistrict of Tashkent. Built using the experience of Presidential schools, it is designed for 1680 students.',
+    roomsTitle: 'Rooms & <em>Facilities</em>',
+    roomsDesc: 'Our school offers all conditions for the comprehensive development of students.',
+  }
+};
+
+function setLang(code){
+  const d = langs[code];
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${code}')"]`).classList.add('active');
+  document.getElementById('lang-badge').innerHTML = d.badge;
+  document.getElementById('lang-hero-sub').textContent = d.heroSub;
+  document.getElementById('lang-hero-desc').textContent = d.heroDesc;
+  document.getElementById('lang-btn1').textContent = d.btn1;
+  document.getElementById('lang-btn2').textContent = d.btn2;
+  document.getElementById('lang-s1').textContent = d.s1;
+  document.getElementById('lang-s2').textContent = d.s2;
+  document.getElementById('lang-s3').textContent = d.s3;
+  document.getElementById('lang-s4').textContent = d.s4;
+  document.getElementById('lang-st1').textContent = d.st1;
+  document.getElementById('lang-st2').textContent = d.st2;
+  document.getElementById('lang-st3').textContent = d.st3;
+  document.getElementById('lang-st4').textContent = d.st4;
+  document.getElementById('lang-about-title').innerHTML = d.aboutTitle;
+  document.getElementById('lang-about-desc').textContent = d.aboutDesc;
+  document.getElementById('lang-rooms-title').innerHTML = d.roomsTitle;
+  document.getElementById('lang-rooms-desc').textContent = d.roomsDesc;
+}
+
+// ── CONTACT FORM ──
+function sendForm(){
+  document.getElementById('form-success').style.display = 'block';
+  setTimeout(() => { document.getElementById('form-success').style.display = 'none'; }, 4000);
+}
+
+// ── SMOOTH ANCHOR ──
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if(t) t.scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+});
+</script>
+</body>
+</html>
